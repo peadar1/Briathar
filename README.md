@@ -76,7 +76,9 @@ flowchart LR
 
 ## Getting started
 
-Requires Node 24+ and pnpm.
+Requires Node 24+ and pnpm. To work in the browser instead, open the repo in GitHub Codespaces
+(**Code → Codespaces → Create codespace**): the dev container installs Node 24, pnpm and all
+dependencies, so `pnpm dev` works straight away.
 
 ```bash
 pnpm install
