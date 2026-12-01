@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import {
   checkAnswer,
   conjugate,
+  detectOtherForm,
   englishSentence,
   getVerb,
   type Person,
@@ -183,7 +184,9 @@ export class QuizService {
     });
     const rows = await this.db
       .insert(sessionQuestions)
-      .values(generated.map((q, i) => ({ ...q, sessionId: session.id, position: startPosition + i })))
+      .values(
+        generated.map((q, i) => ({ ...q, sessionId: session.id, position: startPosition + i })),
+      )
       .returning();
     return rows.sort((a, b) => a.position - b.position).map(toQuestionDto);
   }
@@ -230,7 +233,12 @@ function grade(
   const verb = getVerb(question.lemma)!;
   return question.persons.map((person) => {
     const { answers: accepted, steps } = conjugate(verb, question.tense, question.form, person)!;
-    const check = checkAnswer(answers[person] ?? '', accepted, { strictFadas });
+    const given = answers[person] ?? '';
+    const check = checkAnswer(given, accepted, { strictFadas });
+    const matchedForm =
+      check.correct || check.fadaOnly
+        ? null
+        : detectOtherForm(given, verb, question.tense, question.form, person);
     return {
       person,
       correct: check.correct,
@@ -238,6 +246,7 @@ function grade(
       accepted,
       fadaWarning: check.fadaWarning,
       fadaOnly: check.fadaOnly,
+      ...(matchedForm && { matchedForm }),
       steps,
     };
   });

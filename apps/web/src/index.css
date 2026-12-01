@@ -25,6 +25,14 @@
   --warning: #8a5a00;
   --warning-soft: #fdf0d6;
   --ring: #2f8a66;
+  --form-affirmative: #0d6f7c;
+  --form-affirmative-soft: #ddf0f2;
+  --form-negative: #b4500b;
+  --form-negative-soft: #fbe8d8;
+  --form-interrogative: #2c5bbd;
+  --form-interrogative-soft: #e2eafa;
+  --form-negativeInterrogative: #7537ad;
+  --form-negativeInterrogative-soft: #efe4f8;
 }
 
 .dark {
@@ -47,6 +55,14 @@
   --warning: #f0c060;
   --warning-soft: #352a12;
   --ring: #63c49b;
+  --form-affirmative: #5cc6d3;
+  --form-affirmative-soft: #12303a;
+  --form-negative: #f39a55;
+  --form-negative-soft: #3a2414;
+  --form-interrogative: #8aaef6;
+  --form-interrogative-soft: #18243f;
+  --form-negativeInterrogative: #c8a0f2;
+  --form-negativeInterrogative-soft: #2c1d3d;
 }
 
 @theme inline {

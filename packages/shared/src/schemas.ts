@@ -96,6 +96,8 @@ export interface CellResult {
   accepted: string[];
   fadaWarning: boolean;
   fadaOnly: boolean;
+  /** Set on a wrong answer that is a correct conjugation in a different sentence form. */
+  matchedForm?: z.infer<typeof sentenceFormSchema>;
   steps: ExplanationStep[];
 }
 

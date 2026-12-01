@@ -90,6 +90,19 @@ describe('quiz sessions', () => {
     expect(body.score).toEqual({ correct: 1, attempted: 2 });
   });
 
+  it('says which form a wrong-form answer was in', async () => {
+    const session = await createSession({ kind: 'fixed', questionCount: 10 });
+    const [q, r] = session.questions;
+    const person = q!.persons[0]!;
+    const other = q!.form === 'affirmative' ? 'negative' : 'affirmative';
+    const given = conjugate(getVerb(q!.lemma)!, q!.tense, other, person)!.answers[0]!;
+    const body = (await submit(session, q!.id, { [person]: given })).json<AnswerResultDto>();
+    expect(body.results[0]).toMatchObject({ correct: false, matchedForm: other });
+
+    const misspelt = (await submit(session, r!.id, { [r!.persons[0]!]: 'mícheart' })).json<AnswerResultDto>();
+    expect(misspelt.results[0]!.matchedForm).toBeUndefined();
+  });
+
   it('only scores the first attempt at a question', async () => {
     const session = await createSession({ kind: 'fixed', questionCount: 10 });
     const q = session.questions[0]!;

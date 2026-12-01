@@ -1,6 +1,7 @@
 export * from './types.js';
 export * from './labels.js';
 export { conjugate } from './conjugate.js';
+export { detectOtherForm } from './form-match.js';
 export { englishSentence } from './english.js';
 export { checkAnswer, normaliseAnswer, stripFadas } from './check.js';
 export type { CheckOptions, CheckResult } from './check.js';

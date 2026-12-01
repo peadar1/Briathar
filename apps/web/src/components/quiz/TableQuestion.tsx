@@ -1,4 +1,4 @@
-import { FORM_LABELS, PERSON_LABELS, TENSE_LABELS, getVerb, type Person } from '@briathra/conjugator';
+import { PERSON_LABELS, TENSE_LABELS, getVerb, type Person } from '@briathra/conjugator';
 import type { AnswerResultDto, CellResult, QuestionDto } from '@briathra/shared';
 import { CircleCheck, CircleX } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { FadaInput } from './FadaInput';
+import { FormBadge, formColorVars } from './FormBadge';
 
 export function TableQuestion({
   question,
@@ -53,40 +54,46 @@ export function TableQuestion({
   };
 
   const tense = TENSE_LABELS[question.tense];
-  const form = FORM_LABELS[question.form];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="text-center">
-        <p className="text-sm font-medium uppercase tracking-wider text-ink-muted">{t('quiz.tableTitle')}</p>
+        <p className="text-sm font-medium uppercase tracking-wider text-ink-muted">
+          {t('quiz.tableTitle')}
+        </p>
         <p lang="ga" className="mt-2 font-serif text-4xl font-semibold">
           {question.lemma}
         </p>
         <p className="mt-1 text-ink-muted">“{getVerb(question.lemma)?.en[0]}”</p>
         <p className="mt-3 text-sm">
           <span lang="ga" className="font-medium">
-            {tense.ga} · {form.ga}
+            {tense.ga}
           </span>
-          {showEnglish && (
-            <span className="text-ink-muted">
-              {' '}
-              ({tense.en}, {form.en.toLowerCase()})
-            </span>
-          )}
+          {showEnglish && <span className="text-ink-muted"> ({tense.en})</span>}
         </p>
+        <div className="mt-3 flex justify-center">
+          <FormBadge form={question.form} showEnglish={showEnglish} />
+        </div>
       </div>
 
-      <ol className="space-y-2">
+      <ol className="space-y-2" style={formColorVars(question.form)}>
         {question.persons.map((person, i) => {
           const result = results?.[i];
-          const hint = result?.steps.find((s) => s.code === 'irregular' || s.code === 'mutation')?.text;
+          const hint = result?.steps.find(
+            (s) => s.code === 'irregular' || s.code === 'mutation',
+          )?.text;
           return (
             <li key={person} className="grid grid-cols-[6.5rem_1fr] items-start gap-3">
-              <label htmlFor={`cell-${person}`} className="min-w-0 break-words pt-3 text-right text-sm sm:text-base">
+              <label
+                htmlFor={`cell-${person}`}
+                className="min-w-0 break-words pt-3 text-right text-sm sm:text-base"
+              >
                 <span lang="ga" className="block font-medium">
                   {PERSON_LABELS[person].ga}
                 </span>
-                {showEnglish && <span className="block text-xs text-ink-muted">{PERSON_LABELS[person].en}</span>}
+                {showEnglish && (
+                  <span className="block text-xs text-ink-muted">{PERSON_LABELS[person].en}</span>
+                )}
               </label>
               <div>
                 <FadaInput
@@ -99,8 +106,10 @@ export function TableQuestion({
                   onValueChange={(v) => setValues((s) => ({ ...s, [person]: v }))}
                   onKeyDown={focusNext(i)}
                   readOnly={!!results}
+                  placeholder={i === 0 ? t(`quiz.placeholderByForm.${question.form}`) : undefined}
                   className={cn(
                     'h-12 text-base',
+                    !result && 'border-(--form) focus:border-(--form) focus:ring-(--form)/25',
                     result?.correct && 'border-success bg-success-soft',
                     result && !result.correct && 'border-danger bg-danger-soft',
                   )}
@@ -118,7 +127,14 @@ export function TableQuestion({
                       <CircleX className="size-4" aria-hidden />
                     )}
                     <span lang="ga">{result.correct ? result.expected : result.accepted[0]}</span>
-                    {!result.correct && hint && <span className="text-ink-muted">· {hint}</span>}
+                    {!result.correct && result.matchedForm ? (
+                      <span className="flex items-center gap-1.5 text-ink-muted">
+                        · {t('quiz.wrongFormGiven')}
+                        <FormBadge form={result.matchedForm} showEnglish={showEnglish} size="sm" />
+                      </span>
+                    ) : (
+                      !result.correct && hint && <span className="text-ink-muted">· {hint}</span>
+                    )}
                   </p>
                 )}
               </div>

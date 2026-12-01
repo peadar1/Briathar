@@ -7,6 +7,7 @@ import { cn, shake } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { Explanation } from './Explanation';
 import { FadaInput } from './FadaInput';
+import { FormBadge, formColorVars } from './FormBadge';
 import { PromptCard } from './PromptCard';
 
 type Phase = 'answering' | 'correct' | 'retype';
@@ -27,7 +28,8 @@ export function SingleQuestion({
   onSubmit: (answers: Record<string, string>) => Promise<AnswerResultDto | null>;
   onAdvance: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const showEnglish = i18n.language === 'en';
   const person = question.persons[0]!;
   const [input, setInput] = useState('');
   const [phase, setPhase] = useState<Phase>('answering');
@@ -92,17 +94,21 @@ export function SingleQuestion({
     <form onSubmit={handleSubmit} className="space-y-6">
       <PromptCard question={question} person={person} promptType={promptType} />
 
-      <div ref={inputWrapper}>
+      <div ref={inputWrapper} style={formColorVars(question.form)}>
         <FadaInput
           ref={inputRef}
           value={input}
           onValueChange={setInput}
           readOnly={phase === 'correct'}
           disabled={busy}
-          placeholder={phase === 'retype' ? result?.accepted[0] : t('quiz.placeholder')}
+          placeholder={
+            phase === 'retype' ? result?.accepted[0] : t(`quiz.placeholderByForm.${question.form}`)
+          }
           aria-label={t('quiz.placeholder')}
           className={cn(
-            phase === 'correct' && 'animate-pop border-success bg-success-soft focus:border-success focus:ring-success/25',
+            phase === 'answering' && 'border-(--form) focus:border-(--form) focus:ring-(--form)/25',
+            phase === 'correct' &&
+              'animate-pop border-success bg-success-soft focus:border-success focus:ring-success/25',
             phase === 'retype' && 'border-danger focus:border-danger focus:ring-danger/25',
           )}
         />
@@ -125,9 +131,23 @@ export function SingleQuestion({
           <div className="space-y-3">
             <p className="flex items-center gap-2 font-medium text-danger">
               <CircleX className="size-5" aria-hidden />
-              {result.fadaOnly ? t('quiz.fadaOnly') : t('quiz.incorrect')}
-              <span className="text-sm font-normal text-ink-muted">{retypeHint ?? t('quiz.retype')}</span>
+              {result.fadaOnly
+                ? t('quiz.fadaOnly')
+                : result.matchedForm
+                  ? t('quiz.wrongForm')
+                  : t('quiz.incorrect')}
+              <span className="text-sm font-normal text-ink-muted">
+                {retypeHint ?? t('quiz.retype')}
+              </span>
             </p>
+            {result.matchedForm && (
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                {t('quiz.wrongFormGiven')}
+                <FormBadge form={result.matchedForm} showEnglish={showEnglish} size="sm" />
+                {t('quiz.wrongFormWanted')}
+                <FormBadge form={question.form} showEnglish={showEnglish} size="sm" />
+              </p>
+            )}
             <Explanation result={result} />
           </div>
         )}
@@ -138,7 +158,13 @@ export function SingleQuestion({
           {phase === 'answering' ? t('quiz.check') : t('quiz.next')}
         </Button>
         {phase === 'answering' && (
-          <Button type="button" size="lg" variant="secondary" disabled={busy} onClick={() => void send('')}>
+          <Button
+            type="button"
+            size="lg"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => void send('')}
+          >
             {t('quiz.reveal')}
           </Button>
         )}

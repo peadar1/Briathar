@@ -29,6 +29,7 @@ function grade(answer: string): AnswerResultDto {
         accepted: accepted.answers,
         fadaWarning: false,
         fadaOnly: false,
+        ...(answer === 'chuaigh mé' && { matchedForm: 'affirmative' as const }),
         steps: accepted.steps,
       },
     ],
@@ -74,6 +75,17 @@ describe('SingleQuestion', () => {
     await user.type(input, 'ní dheachaigh mé{Enter}');
     expect(onAdvance).toHaveBeenCalledOnce();
     expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('names the form when the answer is in the wrong one', async () => {
+    const { user, input } = setup();
+    expect(input).toHaveAttribute('placeholder', 'Type the negative…');
+
+    await user.type(input, 'chuaigh mé{Enter}');
+    expect(await screen.findByText('Wrong form.')).toBeInTheDocument();
+    expect(screen.getByText(/You wrote:/)).toBeInTheDocument();
+    expect(screen.getByText('Dearfach')).toBeInTheDocument();
+    expect(screen.getAllByText('Diúltach')).toHaveLength(2);
   });
 
   it('advances after a correct answer', async () => {

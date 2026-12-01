@@ -69,6 +69,15 @@ export const ga: Messages = {
     invalid: 'Roghnaigh briathar, aimsir, foirm agus pearsa amháin ar a laghad.',
   },
   quiz: {
+    wrongForm: 'Foirm mhícheart.',
+    wrongFormGiven: 'Scríobh tú:',
+    wrongFormWanted: 'Ag teastáil:',
+    placeholderByForm: {
+      affirmative: 'Scríobh an briathar…',
+      negative: 'Scríobh an fhoirm dhiúltach…',
+      interrogative: 'Scríobh an cheist…?',
+      negativeInterrogative: 'Scríobh an cheist dhiúltach…?',
+    },
     score: 'Scór',
     timeLeft: 'Am fágtha',
     elapsed: 'Am',

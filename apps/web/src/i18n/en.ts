@@ -67,6 +67,15 @@ export const en = {
     invalid: 'Choose at least one verb, tense, form and person.',
   },
   quiz: {
+    wrongForm: 'Wrong form.',
+    wrongFormGiven: 'You wrote:',
+    wrongFormWanted: 'Asked for:',
+    placeholderByForm: {
+      affirmative: 'Type the verb phrase…',
+      negative: 'Type the negative…',
+      interrogative: 'Type the question…?',
+      negativeInterrogative: 'Type the negative question…?',
+    },
     score: 'Score',
     timeLeft: 'Time left',
     elapsed: 'Time',
