@@ -2,13 +2,21 @@
   "name": "Briathra",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
   },
   "postCreateCommand": "sudo corepack enable && corepack install && pnpm install --frozen-lockfile",
   "forwardPorts": [5173, 3001],
   "portsAttributes": {
-    "5173": { "label": "Web", "onAutoForward": "openBrowser" },
-    "3001": { "label": "API", "onAutoForward": "silent" }
+    "5173": {
+      "label": "Web",
+      "onAutoForward": "openBrowser"
+    },
+    "3001": {
+      "label": "API",
+      "onAutoForward": "silent"
+    }
   },
   "customizations": {
     "vscode": {
